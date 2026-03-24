@@ -1,0 +1,46 @@
+Embedding Models for Semantic Search
+
+Embedding models convert text into dense numerical vectors that capture semantic meaning. Similar texts produce vectors that are close together in the embedding space, enabling similarity search.
+
+Sentence-Transformers
+
+The sentence-transformers library (by Nils Reimers and Iryna Gurevych) provides pre-trained models optimised for sentence and paragraph embeddings. Unlike standard transformer models that produce token-level embeddings, sentence-transformers pool the output into a single fixed-length vector per input.
+
+all-MiniLM-L6-v2 is one of the most popular models. It produces 384-dimensional embeddings, has 22.7 million parameters, and runs quickly on CPU. It was trained on over 1 billion sentence pairs using a contrastive learning objective. Despite its small size, it achieves strong performance on the STS (Semantic Textual Similarity) benchmark.
+
+all-mpnet-base-v2 is larger (110M parameters, 768 dimensions) and generally more accurate, but slower. It is the best general-purpose sentence-transformer for English text.
+
+multilingual-e5-large supports 100+ languages and produces 1024-dimensional embeddings. Use it for multilingual applications.
+
+OpenAI Embeddings
+
+text-embedding-3-small is OpenAI's recommended model for most use cases. It produces 1536-dimensional embeddings and costs $0.02 per 1M tokens. It outperforms text-embedding-ada-002 on benchmarks.
+
+text-embedding-3-large produces 3072-dimensional embeddings with higher accuracy but at $0.13 per 1M tokens. Both models support a dimensions parameter to truncate output to fewer dimensions (e.g., 256 or 512) with a small accuracy trade-off.
+
+The main advantage of OpenAI embeddings is that they require no local GPU. The main disadvantages are cost, latency (network round trip), and data privacy (your text is sent to OpenAI's servers).
+
+Choosing an Embedding Model
+
+For cost-sensitive or privacy-focused applications: Use sentence-transformers locally. The all-MiniLM-L6-v2 model runs on CPU in under 1ms per sentence and produces good enough embeddings for most RAG use cases.
+
+For maximum accuracy: Use OpenAI's text-embedding-3-large or Cohere's embed-v3. These are cloud-hosted but outperform local models on retrieval benchmarks.
+
+For multilingual needs: Use multilingual-e5-large (local) or Cohere's multilingual model (API).
+
+Critical rule: The embedding model used at indexing time MUST be the same model used at query time. Mixing models produces meaningless similarity scores. This is the most common silent failure in RAG systems.
+
+Dimensionality and Performance
+
+Higher-dimensional embeddings generally capture more nuance but require more storage and slower search. The relationship is approximately logarithmic — doubling dimensions does not double quality.
+
+For FAISS IndexFlatL2 with 100,000 chunks:
+- 384 dimensions (MiniLM): ~147 MB, ~2ms per query
+- 768 dimensions (mpnet): ~293 MB, ~4ms per query
+- 1536 dimensions (OpenAI): ~586 MB, ~8ms per query
+
+Normalisation
+
+Most embedding models produce normalised vectors (unit length). For normalised vectors, L2 distance and cosine similarity produce equivalent rankings. FAISS IndexFlatL2 is therefore sufficient — you do not need a separate cosine similarity index.
+
+To verify normalisation: compute the L2 norm of an embedding vector. If it is approximately 1.0, the vectors are normalised.

@@ -1,0 +1,81 @@
+Local LLM Inference with Ollama
+
+Ollama is an open-source tool for running large language models locally. It handles model downloading, quantisation, and serving behind a simple HTTP API. This makes it practical to run models like Llama 3, Mistral, and Phi-3 on consumer hardware without managing CUDA, model weights, or inference engines manually.
+
+Installation
+
+On macOS: brew install ollama
+On Linux: curl -fsSL https://ollama.com/install.sh | sh
+On Windows: Download the installer from ollama.com
+
+After installation, start the Ollama server: ollama serve
+
+This launches a local HTTP server on port 11434.
+
+Pulling and Running Models
+
+To download a model: ollama pull llama3
+To run interactively: ollama run llama3
+To list installed models: ollama list
+
+Model sizes vary significantly:
+- Phi-3 Mini (3.8B): ~2.3 GB quantised, runs on 8GB RAM
+- Llama 3 8B: ~4.7 GB quantised, runs on 16GB RAM
+- Mistral 7B: ~4.1 GB quantised, runs on 16GB RAM
+- Llama 3 70B: ~40 GB quantised, requires 64GB RAM or GPU
+
+For RAG applications, the 8B parameter models (Llama 3 8B, Mistral 7B) offer the best balance of quality and speed on consumer hardware.
+
+HTTP API
+
+Ollama exposes a REST API for programmatic use:
+
+Chat completion:
+POST http://localhost:11434/api/chat
+Body: {
+    "model": "llama3",
+    "messages": [
+        {"role": "system", "content": "You are a helpful assistant."},
+        {"role": "user", "content": "What is RAG?"}
+    ],
+    "stream": false
+}
+
+The response includes the model's reply in message.content.
+
+Generate (single prompt, no chat history):
+POST http://localhost:11434/api/generate
+Body: {
+    "model": "llama3",
+    "prompt": "Explain transformers in one paragraph.",
+    "stream": false
+}
+
+Embeddings:
+POST http://localhost:11434/api/embeddings
+Body: {
+    "model": "llama3",
+    "prompt": "text to embed"
+}
+
+Note: Ollama's embedding output depends on the model. For dedicated embedding tasks, sentence-transformers is generally preferred over using Ollama embeddings.
+
+Performance Tuning
+
+Context window: Ollama defaults to a 2048-token context window. For RAG, you often need more. Set num_ctx in the request: {"options": {"num_ctx": 4096}}.
+
+Temperature: For factual RAG answers, use low temperature (0.1-0.3) to reduce randomness.
+
+GPU offloading: If you have an NVIDIA GPU with sufficient VRAM, Ollama automatically offloads layers to the GPU. Check with: ollama ps.
+
+Quantisation: Ollama models are typically quantised to 4-bit (Q4_0 or Q4_K_M) by default, reducing size by ~4x with minimal quality loss.
+
+Why Local Over Cloud
+
+Cost: Zero marginal cost per query after the initial download.
+Privacy: Data never leaves your machine. Critical for proprietary or sensitive documents.
+Latency: No network round trip. Responses start generating immediately.
+Control: Full control over model version, quantisation, and configuration.
+Offline: Works without internet after initial model download.
+
+Trade-offs: Local models are smaller and less capable than cloud frontier models (GPT-4, Claude). For many RAG tasks, however, an 8B model with good context is sufficient.

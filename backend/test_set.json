@@ -1,0 +1,102 @@
+[
+  {
+    "question": "What is the self-attention mechanism in transformers?",
+    "expected_answer": "Self-attention allows every token in a sequence to attend to every other token in parallel, replacing sequential processing used by RNNs.",
+    "expected_source": "transformer_architecture.txt"
+  },
+  {
+    "question": "How many attention heads does the original Transformer use?",
+    "expected_answer": "The original Transformer uses 8 heads, each operating on 64-dimensional keys, queries, and values with a model dimension of 512.",
+    "expected_source": "transformer_architecture.txt"
+  },
+  {
+    "question": "What is the attention formula used in transformers?",
+    "expected_answer": "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V, where Q is the query matrix, K is the key matrix, V is the value matrix, and d_k is the key dimension.",
+    "expected_source": "transformer_architecture.txt"
+  },
+  {
+    "question": "What is Flash Attention and what problem does it solve?",
+    "expected_answer": "Flash Attention reduces the memory complexity of attention from O(n²) to O(n) by using tiling and recomputation, enabling much longer context windows.",
+    "expected_source": "transformer_architecture.txt"
+  },
+  {
+    "question": "What is FAISS and who developed it?",
+    "expected_answer": "FAISS (Facebook AI Similarity Search) is a library developed by Meta Research for efficient similarity search of high-dimensional vectors.",
+    "expected_source": "vector_databases.txt"
+  },
+  {
+    "question": "What are the different FAISS index types?",
+    "expected_answer": "FAISS supports IndexFlatL2 (exact search), IndexIVFFlat (inverted file with Voronoi cells), IndexHNSW (graph-based), and IndexIVFPQ (inverted file with product quantisation).",
+    "expected_source": "vector_databases.txt"
+  },
+  {
+    "question": "What is the difference between L2 distance and cosine similarity?",
+    "expected_answer": "L2 distance measures straight-line Euclidean distance between vectors. Cosine similarity measures the angle between vectors, ranging from -1 to 1. For normalised vectors, they produce equivalent rankings.",
+    "expected_source": "vector_databases.txt"
+  },
+  {
+    "question": "How do you persist a FAISS index to disk?",
+    "expected_answer": "FAISS indices can be saved with faiss.write_index() and loaded with faiss.read_index(), avoiding index rebuilds on application restart.",
+    "expected_source": "vector_databases.txt"
+  },
+  {
+    "question": "What three limitations of LLMs does RAG address?",
+    "expected_answer": "RAG addresses knowledge cutoff (models only know training data), hallucination (generating plausible but incorrect text), and domain specificity (fine-tuning on proprietary data is expensive).",
+    "expected_source": "rag_patterns.txt"
+  },
+  {
+    "question": "What are the four steps in the basic RAG pipeline?",
+    "expected_answer": "The four steps are: ingestion (load and chunk documents), indexing (store embeddings in a vector index), retrieval (find top-K similar chunks for a query), and generation (feed chunks to an LLM with grounding instructions).",
+    "expected_source": "rag_patterns.txt"
+  },
+  {
+    "question": "What chunk size and overlap is recommended for general-purpose RAG?",
+    "expected_answer": "A chunk size of 500 tokens with 50 token overlap is a reasonable starting point for general-purpose RAG.",
+    "expected_source": "rag_patterns.txt"
+  },
+  {
+    "question": "What is Hit Rate at K in retrieval evaluation?",
+    "expected_answer": "Hit Rate @K measures what fraction of test questions have their correct source document in the top K results. A hit rate of 0.85 at K=3 means 85% of questions find their answer in the top 3 chunks.",
+    "expected_source": "rag_patterns.txt"
+  },
+  {
+    "question": "What is Mean Reciprocal Rank?",
+    "expected_answer": "MRR measures at what average rank the correct document first appears. MRR of 1.0 means always first, MRR of 0.5 means typically second.",
+    "expected_source": "rag_patterns.txt"
+  },
+  {
+    "question": "What are common failure modes in RAG systems?",
+    "expected_answer": "Common failures include embedding mismatch (different models for indexing and querying), no grounding instruction, missing chunk overlap that splits key sentences, and stale indices after adding documents.",
+    "expected_source": "rag_patterns.txt"
+  },
+  {
+    "question": "What is all-MiniLM-L6-v2 and how many dimensions does it produce?",
+    "expected_answer": "all-MiniLM-L6-v2 is a sentence-transformers model with 22.7 million parameters that produces 384-dimensional embeddings and runs quickly on CPU.",
+    "expected_source": "embedding_models.txt"
+  },
+  {
+    "question": "What are the advantages of local embeddings over OpenAI embeddings?",
+    "expected_answer": "Local embeddings are free (zero cost), keep data private (text never sent to external servers), and have lower latency (~1ms vs ~100ms network round trip).",
+    "expected_source": "embedding_models.txt"
+  },
+  {
+    "question": "Why must the embedding model be the same at indexing and query time?",
+    "expected_answer": "Mixing models produces meaningless similarity scores because different models map text to different vector spaces. This is the most common silent failure in RAG systems.",
+    "expected_source": "embedding_models.txt"
+  },
+  {
+    "question": "How do you install and start Ollama?",
+    "expected_answer": "On macOS use brew install ollama, on Linux use the install script from ollama.com. Start the server with ollama serve, which launches on port 11434.",
+    "expected_source": "llm_inference.txt"
+  },
+  {
+    "question": "What is the HTTP API endpoint for Ollama chat completion?",
+    "expected_answer": "POST http://localhost:11434/api/chat with a JSON body containing model, messages array, and stream flag.",
+    "expected_source": "llm_inference.txt"
+  },
+  {
+    "question": "What are the advantages of running LLMs locally?",
+    "expected_answer": "Local LLMs offer zero marginal cost, full data privacy, no network latency, complete control over model configuration, and offline operation after initial download.",
+    "expected_source": "llm_inference.txt"
+  }
+]

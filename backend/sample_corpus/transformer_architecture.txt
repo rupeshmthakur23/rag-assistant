@@ -1,0 +1,31 @@
+Transformer Architecture: A Technical Overview
+
+The Transformer architecture was introduced in the 2017 paper "Attention Is All You Need" by Vaswani et al. at Google Brain. It replaced recurrent neural networks (RNNs) and long short-term memory (LSTM) models as the dominant architecture for sequence-to-sequence tasks.
+
+The core innovation is the self-attention mechanism, which allows every token in a sequence to attend to every other token in parallel, rather than processing tokens sequentially as RNNs do. This parallelism dramatically speeds up training on modern GPUs.
+
+A Transformer consists of an encoder and a decoder, each composed of stacked layers. The encoder maps an input sequence to a continuous representation. The decoder generates an output sequence one token at a time, attending to both the encoder's output and its own previous tokens.
+
+Each encoder layer contains two sub-layers: a multi-head self-attention mechanism and a position-wise feed-forward network. Each sub-layer has a residual connection followed by layer normalization.
+
+Multi-head attention splits the input into multiple "heads," each learning a different attention pattern. The outputs are concatenated and linearly projected. With 8 heads and a model dimension of 512, each head operates on 64-dimensional keys, queries, and values.
+
+Positional encoding is added to the input embeddings because the Transformer has no inherent sense of token order. The original paper used sinusoidal functions of different frequencies for this purpose, though learned positional embeddings are now common.
+
+The attention function is computed as Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V, where Q is the query matrix, K is the key matrix, V is the value matrix, and d_k is the dimension of the keys. The scaling factor sqrt(d_k) prevents the dot products from growing too large.
+
+Training uses the Adam optimiser with a custom learning rate schedule that increases linearly during a warmup period and then decreases proportionally to the inverse square root of the step number. The original model was trained on 8 NVIDIA P100 GPUs for 3.5 days.
+
+Dropout is applied to the output of each sub-layer (before the residual connection), to the attention weights, and to the positional encoding sums. The base model uses a dropout rate of 0.1.
+
+Label smoothing of 0.1 is used during training, which hurts perplexity but improves accuracy and BLEU score. The model was evaluated on English-to-German and English-to-French translation tasks, achieving state-of-the-art BLEU scores of 28.4 and 41.0 respectively.
+
+Modern Variations
+
+Since 2017, several important variations have emerged. BERT uses only the encoder stack for bidirectional language understanding. GPT uses only the decoder stack for autoregressive generation. T5 treats all NLP tasks as text-to-text problems using the full encoder-decoder architecture.
+
+Flash Attention (2022) reduces the memory complexity of attention from O(n²) to O(n) by using tiling and recomputation, enabling much longer context windows.
+
+Rotary Position Embeddings (RoPE) encode positional information directly into the attention computation, providing better length generalisation than absolute positional encodings.
+
+The Mixture of Experts (MoE) variant activates only a subset of the model's parameters for each input token, allowing much larger models (e.g., Mixtral 8x7B) with the same computational cost as a smaller dense model.

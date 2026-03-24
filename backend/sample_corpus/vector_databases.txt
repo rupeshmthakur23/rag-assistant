@@ -1,0 +1,41 @@
+Vector Databases and Similarity Search
+
+Vector databases are specialised storage systems designed to efficiently store, index, and query high-dimensional vectors (embeddings). They are a critical component of modern AI applications, including recommendation systems, image search, and retrieval-augmented generation (RAG).
+
+Why Vector Databases Exist
+
+Traditional databases (PostgreSQL, MySQL) are optimised for exact match queries on structured data. But when you represent text, images, or audio as embedding vectors (arrays of 384 to 4096 floating-point numbers), you need to find the nearest neighbours in high-dimensional space. Exact nearest-neighbour search is computationally expensive at scale (O(n) per query), so vector databases use approximate algorithms that trade a small amount of accuracy for dramatically faster search.
+
+FAISS (Facebook AI Similarity Search)
+
+FAISS is a library developed by Meta Research for efficient similarity search. It is not a database per se — it is an in-memory index that can be persisted to disk. FAISS supports several index types:
+
+IndexFlatL2: Exact L2 (Euclidean) distance search. No approximation, no training required. O(n) per query. Best for small datasets (under 100K vectors).
+
+IndexIVFFlat: Inverted file index. Partitions vectors into Voronoi cells using k-means clustering. At query time, only a subset of cells are searched. Requires training on representative data. Faster than flat search for large datasets.
+
+IndexHNSW: Hierarchical Navigable Small World graph. Builds a multi-layer graph where each node is connected to its approximate nearest neighbours. Very fast queries with high recall, but uses more memory.
+
+IndexIVFPQ: Combines inverted file with product quantisation, which compresses vectors into compact codes. Dramatically reduces memory usage. Best for very large datasets (millions of vectors).
+
+For a RAG application with under 1 million chunks, IndexFlatL2 is typically sufficient. It requires no training, is deterministic, and returns exact results.
+
+Distance Metrics
+
+L2 (Euclidean) Distance: sqrt(sum((a_i - b_i)²)). Measures straight-line distance. Default in FAISS.
+
+Cosine Similarity: dot(a, b) / (||a|| * ||b||). Measures angle between vectors. Range: -1 to 1. Common for text embeddings because it ignores magnitude.
+
+Inner Product: dot(a, b). Equivalent to cosine similarity when vectors are normalised.
+
+For normalised embeddings (as produced by sentence-transformers), L2 distance and cosine similarity produce equivalent rankings.
+
+Production Considerations
+
+Persistence: FAISS indices can be saved to disk with faiss.write_index() and loaded with faiss.read_index(). This avoids rebuilding the index on every application restart.
+
+Metadata: FAISS stores only vectors, not metadata. The common pattern is to maintain a parallel JSON or SQLite store that maps index positions to chunk metadata (source file, text, timestamps).
+
+Scalability: For datasets beyond 10 million vectors, consider Pinecone, Weaviate, Qdrant, or Milvus — these are full-featured vector databases with built-in metadata filtering, horizontal scaling, and managed hosting.
+
+Batch Operations: Always embed and index in batches rather than one-at-a-time. This is critical for both embedding API costs (fewer round trips) and FAISS performance (vectorised operations).

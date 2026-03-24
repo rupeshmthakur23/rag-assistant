@@ -1,0 +1,67 @@
+Retrieval-Augmented Generation: Patterns and Best Practices
+
+Retrieval-Augmented Generation (RAG) is an architecture pattern that grounds large language model (LLM) outputs in external knowledge. Instead of relying solely on the model's parametric memory (what it learned during training), RAG retrieves relevant documents at inference time and includes them in the prompt context.
+
+Why RAG Matters
+
+LLMs have three fundamental limitations that RAG addresses:
+
+1. Knowledge cutoff: Models only know what was in their training data. RAG provides access to current information.
+
+2. Hallucination: Models can generate plausible-sounding but factually incorrect text. RAG constrains answers to retrieved evidence.
+
+3. Domain specificity: Fine-tuning on proprietary data is expensive and slow. RAG can incorporate private documents without retraining.
+
+The Basic RAG Pipeline
+
+Step 1: Ingestion. Load documents, split them into chunks (typically 200-1000 tokens), and compute embedding vectors for each chunk using a model like sentence-transformers/all-MiniLM-L6-v2 or OpenAI's text-embedding-3-small.
+
+Step 2: Indexing. Store the embedding vectors in a vector index (FAISS, Chroma, Pinecone) alongside metadata (source file, page number, chunk ID).
+
+Step 3: Retrieval. When a user asks a question, embed the question using the same model and find the top-K most similar chunks via nearest-neighbour search.
+
+Step 4: Generation. Feed the retrieved chunks into an LLM prompt with instructions to answer based only on the provided context and cite sources.
+
+Chunking Strategies
+
+Chunk size matters enormously. Too small (< 100 tokens) and chunks lack context. Too large (> 1000 tokens) and they dilute relevance with unrelated content.
+
+Fixed-size chunking: Split every N characters or tokens with M overlap. Simple and deterministic. Overlap prevents information at chunk boundaries from being split.
+
+Recursive character splitting: Try to split on paragraph breaks, then sentences, then words. Preserves semantic units better than fixed-size.
+
+Semantic chunking: Use embedding similarity to detect topic boundaries. More expensive but produces more coherent chunks.
+
+Document-aware chunking: Respect document structure (headers, sections, tables). Best for structured documents like technical manuals or legal contracts.
+
+A chunk size of 500 tokens with 50 token overlap is a reasonable starting point for general-purpose RAG.
+
+Evaluation
+
+Most RAG projects skip evaluation entirely, which makes it impossible to know if the system is working well. Two critical retrieval metrics:
+
+Hit Rate @K: What fraction of test questions have their correct source document in the top K results? A hit rate of 0.85 at K=3 means 85% of questions find their answer in the top 3 chunks.
+
+Mean Reciprocal Rank (MRR): On average, at what rank does the correct document first appear? MRR = 1.0 means it is always first. MRR = 0.5 means it is typically second.
+
+To evaluate, you need a test set of (question, relevant_source) pairs. 20 questions is a minimum viable evaluation set. 50-100 is better for reliable metrics.
+
+Common Failure Modes
+
+1. Embedding mismatch: Using different embedding models for indexing and querying silently returns garbage results.
+
+2. No grounding instruction: Without explicit prompt instructions to answer only from context, LLMs will happily hallucinate.
+
+3. Missing overlap: Chunks with zero overlap can split key sentences across boundaries, making them unfindable.
+
+4. Stale index: Adding new documents without rebuilding the index leaves them invisible to retrieval.
+
+Advanced Patterns
+
+Hybrid search: Combine vector similarity with keyword (BM25) search for better recall on exact terms.
+
+Re-ranking: Retrieve more candidates (top 20) then re-rank with a cross-encoder model to find the true top 3.
+
+Query expansion: Rephrase the user's question multiple ways and merge results.
+
+Multi-hop retrieval: For complex questions, retrieve → generate sub-questions → retrieve again → synthesise.
